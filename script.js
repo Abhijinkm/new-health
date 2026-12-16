@@ -406,61 +406,241 @@
       });
     }
 
-    // Quick 1-minute BMI on Home
-    const btnQuickBMI = document.getElementById('btnQuickBMICalc');
-    if (btnQuickBMI) {
-      btnQuickBMI.addEventListener('click', () => {
-        const hInput = document.getElementById('quickHeight');
-        const wInput = document.getElementById('quickWeight');
-        const resDiv = document.getElementById('quickBMIResult');
+    // Quick BMI Widget on Home
+    setupBMIWidget('home', 'btnQuickBMICalc', 'quickBMIResult');
+  }
 
-        const h = parseFloat(hInput ? hInput.value : 0);
-        const w = parseFloat(wInput ? wInput.value : 0);
+  /**
+   * Shared Enhanced BMI Calculator Controller (Standard & Metric, Gender, Age, Visual Gauge)
+   */
+  const bmiWidgetState = {
+    home: 'standard',
+    tools: 'standard'
+  };
 
-        if (!h || !w || h <= 0 || w <= 0) {
-          if (resDiv) {
-            resDiv.classList.remove('hidden');
-            resDiv.innerHTML = '<span style="color:#fecaca;">⚠️ ദയവായി ശരിയായ ഉയരവും തൂക്കവും നൽകുക (Please enter valid height & weight).</span>';
+  function setupBMIWidget(prefix, btnId, resultId) {
+    const btn = document.getElementById(btnId);
+    const stdHeightWrap = document.getElementById(`${prefix}BmiStdHeightWrap`);
+    const metHeightWrap = document.getElementById(`${prefix}BmiMetHeightWrap`);
+    const stdWeightWrap = document.getElementById(`${prefix}BmiStdWeightWrap`);
+    const metWeightWrap = document.getElementById(`${prefix}BmiMetWeightWrap`);
+
+    const ftInput = document.getElementById(`${prefix}BmiFt`);
+    const inInput = document.getElementById(`${prefix}BmiIn`);
+    const cmInput = document.getElementById(`${prefix}BmiCm`);
+    const lbInput = document.getElementById(`${prefix}BmiLb`);
+    const kgInput = document.getElementById(`${prefix}BmiKg`);
+    const ageInput = document.getElementById(`${prefix}BmiAge`);
+
+    const unitTabs = document.querySelectorAll(`.bmi-unit-tab[data-prefix="${prefix}"]`);
+
+    function setUnitMode(targetUnit) {
+      const prevUnit = bmiWidgetState[prefix];
+      if (prevUnit !== targetUnit) {
+        // Convert existing inputs smoothly between Standard and Metric
+        if (targetUnit === 'metric') {
+          const ft = parseFloat(ftInput ? ftInput.value : 0) || 0;
+          const inc = parseFloat(inInput ? inInput.value : 0) || 0;
+          const totalIn = ft * 12 + inc;
+          if (totalIn > 0 && cmInput) {
+            cmInput.value = (totalIn * 2.54).toFixed(1);
           }
+          const lb = parseFloat(lbInput ? lbInput.value : 0) || 0;
+          if (lb > 0 && kgInput) {
+            kgInput.value = (lb * 0.45359237).toFixed(1);
+          }
+        } else {
+          const cm = parseFloat(cmInput ? cmInput.value : 0) || 0;
+          if (cm > 0 && ftInput && inInput) {
+            const totalIn = cm / 2.54;
+            const ft = Math.floor(totalIn / 12);
+            const remIn = Math.round((totalIn - ft * 12) * 10) / 10;
+            ftInput.value = ft;
+            inInput.value = remIn;
+          }
+          const kg = parseFloat(kgInput ? kgInput.value : 0) || 0;
+          if (kg > 0 && lbInput) {
+            lbInput.value = (kg / 0.45359237).toFixed(1);
+          }
+        }
+      }
+
+      bmiWidgetState[prefix] = targetUnit;
+
+      unitTabs.forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.unit === targetUnit);
+      });
+
+      const isStd = targetUnit === 'standard';
+      if (stdHeightWrap) stdHeightWrap.classList.toggle('hidden', !isStd);
+      if (metHeightWrap) metHeightWrap.classList.toggle('hidden', isStd);
+      if (stdWeightWrap) stdWeightWrap.classList.toggle('hidden', !isStd);
+      if (metWeightWrap) metWeightWrap.classList.toggle('hidden', isStd);
+
+      calculateAndRender();
+    }
+
+    function calculateAndRender() {
+      const resEl = document.getElementById(resultId);
+      if (!resEl) return;
+
+      const unit = bmiWidgetState[prefix];
+      const genderRadio = document.querySelector(`input[name="${prefix}BmiGender"]:checked`);
+      const gender = genderRadio ? genderRadio.value : 'male';
+      const age = parseInt(ageInput ? ageInput.value : 0, 10);
+
+      let totalInches = 0;
+      let heightMeters = 0;
+      let weightLb = 0;
+      let weightKg = 0;
+
+      if (unit === 'standard') {
+        const ft = parseFloat(ftInput ? ftInput.value : 0);
+        const inc = parseFloat(inInput ? inInput.value : 0) || 0;
+        weightLb = parseFloat(lbInput ? lbInput.value : 0);
+
+        if (!ft || ft <= 0 || inc < 0 || !weightLb || weightLb <= 0 || !age || age < 1) {
+          resEl.innerHTML = `
+            <div style="color:#dc2626; font-weight:700; font-size:0.95rem;">
+              ⚠️ Please enter valid Height (ft/in), Weight (lb), and Age (1 year or above).
+            </div>
+          `;
           return;
         }
+        totalInches = (ft * 12) + inc;
+        heightMeters = totalInches * 0.0254;
+      } else {
+        const cm = parseFloat(cmInput ? cmInput.value : 0);
+        weightKg = parseFloat(kgInput ? kgInput.value : 0);
 
-        const hm = h / 100;
-        const bmi = (w / (hm * hm)).toFixed(1);
-
-        let category = '';
-        let color = '';
-        let advice = '';
-
-        if (bmi < 18.5) {
-          category = 'തൂക്കക്കുറവ് (Underweight)';
-          color = '#38bdf8';
-          advice = 'പോഷകസമ്പുഷ്ടമായ ഭക്ഷണങ്ങൾ കഴിക്കുക. മുട്ട, പാൽ, നട്സ്, പയറുവർഗ്ഗങ്ങൾ ഭക്ഷണത്തിൽ ഉൾപ്പെടുത്തുക.';
-        } else if (bmi <= 24.9) {
-          category = 'ആരോഗ്യകരമായ തൂക്കം (Healthy Weight)';
-          color = '#34d399';
-          advice = 'അഭിനന്ദനങ്ങൾ! നിങ്ങളുടെ തൂക്കം കൃത്യമാണ്. ഇതേ രീതിയിലുള്ള വ്യായാമവും ഭക്ഷണക്രമവും തുടരുക.';
-        } else if (bmi <= 29.9) {
-          category = 'അല്പം കൂടുതൽ (Overweight)';
-          color = '#fb923c';
-          advice = 'എണ്ണയും പഞ്ചസാരയും കുറയ്ക്കുക. ദിവസവും 30-45 മിനിറ്റ് നടത്തം ശീലമാക്കുക.';
-        } else {
-          category = 'അമിതവണ്ണം (Obese)';
-          color = '#f87171';
-          advice = 'പ്രമേഹവും ബി.പിയും വരാതിരിക്കാൻ ഭക്ഷണ നിയന്ത്രണവും ചിട്ടയായ വ്യായാമവും ആരംഭിക്കുക. ഒരു ഡോക്ടറുടെ നിർദ്ദേശം തേടുന്നത് നല്ലതാണ്.';
-        }
-
-        if (resDiv) {
-          resDiv.classList.remove('hidden');
-          resDiv.innerHTML = `
-            <div style="font-size:1.15rem; font-weight:800; color:${color}; margin-bottom:0.25rem;">
-              നിങ്ങളുടെ ബി.എം.ഐ: ${bmi} (${category})
+        if (!cm || cm <= 0 || !weightKg || weightKg <= 0 || !age || age < 1) {
+          resEl.innerHTML = `
+            <div style="color:#dc2626; font-weight:700; font-size:0.95rem;">
+              ⚠️ Please enter valid Height (cm), Weight (kg), and Age (1 year or above).
             </div>
-            <div style="font-size:0.875rem; color:#e0f2fe;">${advice}</div>
           `;
+          return;
         }
-      });
+        heightMeters = cm / 100;
+        totalInches = cm / 2.54;
+      }
+
+      // Compute BMI
+      const bmiRaw = unit === 'standard'
+        ? (weightLb / (totalInches * totalInches)) * 703
+        : weightKg / (heightMeters * heightMeters);
+      const bmi = parseFloat(bmiRaw.toFixed(1));
+
+      // Healthy & category weight thresholds for this exact height
+      const factor = unit === 'standard'
+        ? (totalInches * totalInches) / 703
+        : (heightMeters * heightMeters);
+      const unitLabel = unit === 'standard' ? 'lb' : 'kg';
+
+      const minHealthy = (18.5 * factor).toFixed(1);
+      const maxHealthy = (24.9 * factor).toFixed(1);
+      const cutUnder = Math.round(18.5 * factor);
+      const cutNormalMax = Math.round(24.9 * factor);
+      const cutOverMax = Math.round(29.9 * factor);
+
+      // Category classification & pointer placement (0-100 across 4 equal 25% segments)
+      let catTitle = 'Normal BMI';
+      let catClass = 'bmi-cat-normal';
+      let badgeClass = 'bmi-badge-normal';
+      let pointerPct = 37.5;
+      let advice = 'Great job! Your weight is within the healthy range for your height. Maintain balanced nutrition and 30 minutes of daily activity.';
+
+      if (bmi < 18.5) {
+        catTitle = 'Underweight BMI';
+        catClass = 'bmi-cat-under';
+        badgeClass = 'bmi-badge-under';
+        pointerPct = Math.max(4, Math.min(24, ((bmi - 10) / 8.5) * 25));
+        advice = 'Consider nutrient-dense meals, healthy fats, dairy/lentils, and strength training. Consult a doctor if weight loss was sudden.';
+      } else if (bmi < 25.0) {
+        catTitle = 'Normal BMI';
+        catClass = 'bmi-cat-normal';
+        badgeClass = 'bmi-badge-normal';
+        pointerPct = 25 + ((bmi - 18.5) / 6.5) * 25;
+        advice = 'Healthy weight range! Keep eating plenty of vegetables, fiber, and lean protein while staying physically active.';
+      } else if (bmi < 30.0) {
+        catTitle = 'Overweight BMI';
+        catClass = 'bmi-cat-over';
+        badgeClass = 'bmi-badge-over';
+        pointerPct = 50 + ((bmi - 25.0) / 5.0) * 25;
+        advice = 'Small daily changes like reducing added sugar/fried foods and walking 30-45 minutes daily can bring weight toward the normal range.';
+      } else {
+        catTitle = 'Obese BMI';
+        catClass = 'bmi-cat-obese';
+        badgeClass = 'bmi-badge-obese';
+        pointerPct = Math.min(96, 75 + ((bmi - 30.0) / 12.0) * 25);
+        advice = 'Higher BMI increases risk for Type 2 Diabetes and High BP. Consider structured nutrition and guidance from a healthcare professional.';
+      }
+
+      const ageNote = age < 20
+        ? `<div style="margin-top:0.5rem; font-size:0.8rem; color:#0369a1; background:#e0f2fe; padding:0.45rem 0.65rem; border-radius:6px;">
+             ℹ️ <strong>Child / Teen Note (Age ${age}, ${gender === 'male' ? 'Male' : 'Female'}):</strong> For ages 1–19, doctors also check CDC BMI-for-age growth percentiles alongside this BMI score.
+           </div>`
+        : '';
+
+      resEl.innerHTML = `
+        <div class="bmi-score-top">
+          <span class="bmi-score-num ${catClass}">${bmi.toFixed(1)}</span>
+          <span class="bmi-score-label ${badgeClass}">${catTitle}</span>
+        </div>
+        <div class="bmi-healthy-range">
+          Healthy weight for the height: <strong>${minHealthy} ${unitLabel} - ${maxHealthy} ${unitLabel}</strong>
+        </div>
+
+        <div class="bmi-gauge-wrap">
+          <div class="bmi-you-marker" style="left: ${pointerPct.toFixed(1)}%;">
+            <span class="bmi-you-pill">You</span>
+            <span class="bmi-you-arrow"></span>
+          </div>
+          <div class="bmi-gauge-bar">
+            <div class="bmi-seg-under" title="Underweight (< 18.5)"></div>
+            <div class="bmi-seg-normal" title="Normal (18.5 - 24.9)"></div>
+            <div class="bmi-seg-over" title="Overweight (25.0 - 29.9)"></div>
+            <div class="bmi-seg-obese" title="Obese (30.0+)"></div>
+          </div>
+          <div class="bmi-gauge-labels">
+            <div class="bmi-g-col">
+              <span class="bmi-g-name">Underweight</span>
+              <span class="bmi-g-weight">&lt; ${cutUnder}${unitLabel}</span>
+            </div>
+            <div class="bmi-g-col">
+              <span class="bmi-g-name">Normal</span>
+              <span class="bmi-g-weight">${cutUnder} - ${cutNormalMax}${unitLabel}</span>
+            </div>
+            <div class="bmi-g-col">
+              <span class="bmi-g-name">Overweight</span>
+              <span class="bmi-g-weight">${cutNormalMax + 1} - ${cutOverMax}${unitLabel}</span>
+            </div>
+            <div class="bmi-g-col">
+              <span class="bmi-g-name">Obese</span>
+              <span class="bmi-g-weight">&gt; ${cutOverMax}${unitLabel}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bmi-advice-note">
+          <strong>${gender === 'male' ? 'Male' : 'Female'}, ${age} yrs:</strong> ${advice}
+          ${ageNote}
+        </div>
+      `;
     }
+
+    unitTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        setUnitMode(tab.dataset.unit);
+      });
+    });
+
+    if (btn) {
+      btn.addEventListener('click', calculateAndRender);
+    }
+
+    // Initial render so the user sees the visual scale immediately
+    calculateAndRender();
   }
 
   function renderCommonDiseasesHome() {
@@ -960,52 +1140,8 @@
    * Health Tools & Calculators View
    */
   function initToolsView() {
-    // 1. BMI Full Calculator
-    const btnBmi = document.getElementById('btnRunBmiCalc');
-    if (btnBmi) {
-      btnBmi.addEventListener('click', () => {
-        const h = parseFloat(document.getElementById('calcBmiHeight').value);
-        const w = parseFloat(document.getElementById('calcBmiWeight').value);
-        const res = document.getElementById('resultBmiCard');
-        if (!h || !w || h <= 0 || w <= 0) {
-          res.className = 'calc-result-display res-red';
-          res.classList.remove('hidden');
-          res.innerHTML = '⚠️ ദയവായി സാധുവായ ഉയരവും തൂക്കവും നൽകുക.';
-          return;
-        }
-
-        const hm = h / 100;
-        const bmi = (w / (hm * hm)).toFixed(1);
-        const minHealthyW = (18.5 * hm * hm).toFixed(1);
-        const maxHealthyW = (24.9 * hm * hm).toFixed(1);
-
-        let cls = 'res-green';
-        let status = 'സാധാരണ ആരോഗ്യകരമായ തൂക്കം (Healthy Weight)';
-        let tip = 'നിങ്ങളുടെ തൂക്കം അനുയോജ്യമാണ്. ആരോഗ്യകരമായ ഈ രീതി നിലനിർത്തുക.';
-
-        if (bmi < 18.5) {
-          cls = 'res-blue';
-          status = 'തൂക്കക്കുറവ് (Underweight)';
-          tip = 'പോഷകാഹാരങ്ങൾ, പാൽ, മുട്ട, പയറുവർഗ്ഗങ്ങൾ എന്നിവ കൂടുതലായി ഭക്ഷണത്തിൽ ഉൾപ്പെടുത്തുക.';
-        } else if (bmi >= 25 && bmi < 30) {
-          cls = 'res-amber';
-          status = 'അല്പം കൂടുതൽ (Overweight)';
-          tip = 'പഞ്ചസാരയും എണ്ണയും കുറയ്ക്കുക, ദിവസവും 30 മിനിറ്റ് നടത്തം ശീലമാക്കുക.';
-        } else if (bmi >= 30) {
-          cls = 'res-red';
-          status = 'അമിതവണ്ണം (Obese)';
-          tip = 'പ്രമേഹവും ബി.പിയും വരാതിരിക്കാൻ ഡോക്ടറുടെയും ഡയറ്റീഷ്യന്റെയും സഹായത്തോടെ ചിട്ടയായ ഭാരക്കുറവ് പ്ലാൻ ചെയ്യുക.';
-        }
-
-        res.className = `calc-result-display ${cls}`;
-        res.classList.remove('hidden');
-        res.innerHTML = `
-          <div style="font-size:1.15rem; font-weight:800; margin-bottom:0.35rem;">ബി.എം.ഐ: ${bmi} (${status})</div>
-          <div style="margin-bottom:0.5rem;">നിങ്ങളുടെ ഉയരത്തിന് അനുയോജ്യമായ ആരോഗ്യകരമായ തൂക്കം: <strong>${minHealthyW} kg – ${maxHealthyW} kg</strong></div>
-          <div style="font-size:0.875rem;">${tip}</div>
-        `;
-      });
-    }
+    // 1. BMI Full Calculator (Shared enhanced BMI widget)
+    setupBMIWidget('tools', 'btnRunBmiCalc', 'resultBmiCard');
 
     // 2. Water Intake Calculator
     const btnWater = document.getElementById('btnRunWaterCalc');

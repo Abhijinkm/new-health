@@ -16,7 +16,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -209,42 +209,85 @@
         <div class="home-tool-banner">
           <div class="tool-banner-left">
             <span class="sub-chip-white">⚡ പെട്ടെന്ന് പരിശോധിക്കാം</span>
-            <h2 id="txtHomeToolTitle">നിങ്ങളുടെ ബി.എം.ഐ (തൂക്കം) പരിശോധിക്കൂ</h2>
-            <p id="txtHomeToolDesc">നിങ്ങളുടെ ഉയരവും തൂക്കവും നൽകി ആരോഗ്യം നോർമൽ ആണോ അതോ അമിതവണ്ണമുണ്ടോ എന്ന് ഉടനടി അറിയാം.</p>
+            <h2 id="txtHomeToolTitle">നിങ്ങളുടെ ബി.എം.ഐ (BMI Calculator) പരിശോധിക്കൂ</h2>
+            <p id="txtHomeToolDesc">ലിംഗഭേദം, ഉയരം, തൂക്കം, പ്രായം എന്നിവ നൽകി നിങ്ങളുടെ BMI-യും ആരോഗ്യകരമായ ഭാരവും ഉടനടി അറിയാം.</p>
             
-            <div class="mini-tool-form">
-              <div class="mini-input-group">
-                <label>ഉയരം (സെന്റീമീറ്റർ / cm)</label>
-                <input type="number" id="quickHeight" placeholder="e.g. 170" min="50" max="250">
-              </div>
-              <div class="mini-input-group">
-                <label>തൂക്കം (കിലോഗ്രാം / kg)</label>
-                <input type="number" id="quickWeight" placeholder="e.g. 68" min="20" max="250">
-              </div>
-              <button class="btn-tool-calc" id="btnQuickBMICalc">പരിശോധിക്കുക</button>
-            </div>
+            <div class="bmi-widget-form bmi-widget-dark" id="homeBmiWidget">
+              <!-- Gender & Unit Row -->
+              <div class="bmi-controls-top">
+                <div class="bmi-gender-group" role="radiogroup" aria-label="Gender">
+                  <span class="bmi-field-label">Gender:</span>
+                  <label class="bmi-radio-pill">
+                    <input type="radio" name="homeBmiGender" value="male" checked>
+                    <span>Male</span>
+                  </label>
+                  <label class="bmi-radio-pill">
+                    <input type="radio" name="homeBmiGender" value="female">
+                    <span>Female</span>
+                  </label>
+                </div>
 
-            <div id="quickBMIResult" class="quick-bmi-result hidden"></div>
+                <div class="bmi-unit-tabs" role="tablist" aria-label="Unit System">
+                  <button type="button" class="bmi-unit-tab active" data-unit="standard" data-prefix="home">Standard (ft/lb)</button>
+                  <button type="button" class="bmi-unit-tab" data-unit="metric" data-prefix="home">Metric (cm/kg)</button>
+                </div>
+              </div>
+
+              <!-- Height, Weight, Age Inputs -->
+              <div class="mini-tool-form">
+                <!-- Standard Height -->
+                <div class="mini-input-group bmi-std-only" id="homeBmiStdHeightWrap">
+                  <label>Height *</label>
+                  <div class="bmi-dual-input">
+                    <div class="bmi-unit-input">
+                      <input type="number" id="homeBmiFt" value="5" min="1" max="8" placeholder="5">
+                      <span>ft</span>
+                    </div>
+                    <div class="bmi-unit-input">
+                      <input type="number" id="homeBmiIn" value="4" min="0" max="11.9" step="0.1" placeholder="4">
+                      <span>in</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Metric Height -->
+                <div class="mini-input-group bmi-met-only hidden" id="homeBmiMetHeightWrap">
+                  <label>Height *</label>
+                  <div class="bmi-unit-input">
+                    <input type="number" id="homeBmiCm" value="163" min="40" max="260" step="0.1" placeholder="163">
+                    <span>cm</span>
+                  </div>
+                </div>
+
+                <!-- Weight -->
+                <div class="mini-input-group">
+                  <label>Weight *</label>
+                  <div class="bmi-unit-input bmi-std-only" id="homeBmiStdWeightWrap">
+                    <input type="number" id="homeBmiLb" value="72" min="5" max="900" step="0.1" placeholder="72">
+                    <span>lb</span>
+                  </div>
+                  <div class="bmi-unit-input bmi-met-only hidden" id="homeBmiMetWeightWrap">
+                    <input type="number" id="homeBmiKg" value="32.7" min="2" max="400" step="0.1" placeholder="32.7">
+                    <span>kg</span>
+                  </div>
+                </div>
+
+                <!-- Age -->
+                <div class="mini-input-group">
+                  <label>Age (1 year or above) *</label>
+                  <div class="bmi-unit-input">
+                    <input type="number" id="homeBmiAge" value="40" min="1" max="120" placeholder="40">
+                    <span>years</span>
+                  </div>
+                </div>
+
+                <button type="button" class="btn-tool-calc" id="btnQuickBMICalc">Calculate</button>
+              </div>
+            </div>
           </div>
           <div class="tool-banner-right">
-            <div class="bmi-scale-card">
-              <h4>തൂക്കത്തിന്റെ കണക്ക് (BMI Guide):</h4>
-              <div class="scale-item item-blue">
-                <span class="scale-label">18.5 ൽ താഴെ:</span>
-                <span class="scale-val">തൂക്കക്കുറവ് (Underweight)</span>
-              </div>
-              <div class="scale-item item-green">
-                <span class="scale-label">18.5 – 24.9:</span>
-                <span class="scale-val">ആരോഗ്യകരമായ തൂക്കം (Healthy)</span>
-              </div>
-              <div class="scale-item item-orange">
-                <span class="scale-label">25.0 – 29.9:</span>
-                <span class="scale-val">അല്പം കൂടുതൽ (Overweight)</span>
-              </div>
-              <div class="scale-item item-red">
-                <span class="scale-label">30.0 ന് മുകളിൽ:</span>
-                <span class="scale-val">അമിതവണ്ണം (Obese)</span>
-              </div>
+            <div id="quickBMIResult" class="bmi-rich-result bmi-rich-dark">
+              <!-- Rendered dynamically by JS -->
             </div>
           </div>
         </div>
@@ -390,25 +433,89 @@
       <div class="container py-4">
         <div class="tools-grid-layout">
           
-          <!-- 1. BMI Calculator -->
-          <div class="simple-calc-card">
+          <!-- 1. BMI Calculator (Standard & Metric with Gender, Age & Visual Range) -->
+          <div class="simple-calc-card bmi-featured-card">
             <div class="calc-card-head">
               <span class="calc-ico">⚖️</span>
-              <h3>ബി.എം.ഐ കാൽക്കുലേറ്റർ (BMI Check)</h3>
+              <h3>BMI Calculator (ബി.എം.ഐ കാൽക്കുലേറ്റർ)</h3>
             </div>
-            <p class="calc-sub">ഉയരത്തിന് അനുസരിച്ചുള്ള തൂക്കമുണ്ടോ എന്ന് പരിശോധിക്കുക.</p>
-            <div class="calc-inputs-row">
-              <div class="c-input">
-                <label>ഉയരം (cm)</label>
-                <input type="number" id="calcBmiHeight" placeholder="e.g. 170">
+            <p class="calc-sub">Gender, Height (ft/in or cm), Weight (lb or kg), Age എന്നിവ നൽകി കൃത്യമായ BMI-യും Healthy Weight റേഞ്ചും അറിയുക.</p>
+
+            <div class="bmi-featured-grid">
+              <div class="bmi-widget-form" id="toolsBmiWidget">
+                <div class="bmi-controls-top">
+                  <div class="bmi-gender-group" role="radiogroup" aria-label="Gender">
+                    <span class="bmi-field-label">Gender:</span>
+                    <label class="bmi-radio-pill">
+                      <input type="radio" name="toolsBmiGender" value="male" checked>
+                      <span>Male</span>
+                    </label>
+                    <label class="bmi-radio-pill">
+                      <input type="radio" name="toolsBmiGender" value="female">
+                      <span>Female</span>
+                    </label>
+                  </div>
+
+                  <div class="bmi-unit-tabs" role="tablist" aria-label="Unit System">
+                    <button type="button" class="bmi-unit-tab active" data-unit="standard" data-prefix="tools">Standard</button>
+                    <button type="button" class="bmi-unit-tab" data-unit="metric" data-prefix="tools">Metric</button>
+                  </div>
+                </div>
+
+                <div class="bmi-form-fields">
+                  <!-- Height -->
+                  <div class="c-input bmi-std-only" id="toolsBmiStdHeightWrap">
+                    <label>Height *</label>
+                    <div class="bmi-dual-input">
+                      <div class="bmi-unit-input">
+                        <input type="number" id="toolsBmiFt" value="5" min="1" max="8" placeholder="5">
+                        <span>ft</span>
+                      </div>
+                      <div class="bmi-unit-input">
+                        <input type="number" id="toolsBmiIn" value="4" min="0" max="11.9" step="0.1" placeholder="4">
+                        <span>in</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="c-input bmi-met-only hidden" id="toolsBmiMetHeightWrap">
+                    <label>Height *</label>
+                    <div class="bmi-unit-input">
+                      <input type="number" id="toolsBmiCm" value="163" min="40" max="260" step="0.1" placeholder="163">
+                      <span>cm</span>
+                    </div>
+                  </div>
+
+                  <!-- Weight -->
+                  <div class="c-input">
+                    <label>Weight *</label>
+                    <div class="bmi-unit-input bmi-std-only" id="toolsBmiStdWeightWrap">
+                      <input type="number" id="toolsBmiLb" value="72" min="5" max="900" step="0.1" placeholder="72">
+                      <span>lb</span>
+                    </div>
+                    <div class="bmi-unit-input bmi-met-only hidden" id="toolsBmiMetWeightWrap">
+                      <input type="number" id="toolsBmiKg" value="32.7" min="2" max="400" step="0.1" placeholder="32.7">
+                      <span>kg</span>
+                    </div>
+                  </div>
+
+                  <!-- Age -->
+                  <div class="c-input">
+                    <label>Age (1 year or above) *</label>
+                    <div class="bmi-unit-input">
+                      <input type="number" id="toolsBmiAge" value="40" min="1" max="120" placeholder="40">
+                      <span>years</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="button" class="btn-calc" id="btnRunBmiCalc">Calculate</button>
               </div>
-              <div class="c-input">
-                <label>തൂക്കം (kg)</label>
-                <input type="number" id="calcBmiWeight" placeholder="e.g. 70">
+
+              <div id="resultBmiCard" class="bmi-rich-result">
+                <!-- Rendered dynamically by JS -->
               </div>
             </div>
-            <button class="btn-calc" id="btnRunBmiCalc">കണക്കാക്കുക</button>
-            <div id="resultBmiCard" class="calc-result-display hidden"></div>
           </div>
 
           <!-- 2. Water Intake Calculator -->
@@ -689,7 +796,7 @@
   <script src="data.js?v=4"></script>
 
   <!-- Application Logic & Simplified Controller -->
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 
 </body>
 </html>

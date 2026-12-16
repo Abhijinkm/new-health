@@ -948,6 +948,319 @@ body {
 .item-orange { background: rgba(251, 146, 60, 0.25); }
 .item-red { background: rgba(248, 113, 113, 0.25); }
 
+/* ================= Enhanced BMI Calculator (Gender, Units, Visual Bar) ================= */
+.bmi-featured-card {
+  grid-column: 1 / -1;
+}
+
+.bmi-featured-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.bmi-controls-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.bmi-gender-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.bmi-field-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-subtle);
+}
+
+.bmi-widget-dark .bmi-field-label {
+  color: #e0f2fe;
+}
+
+.bmi-radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.bmi-radio-pill input {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.bmi-radio-pill:has(input:checked) {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.bmi-widget-dark .bmi-radio-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.bmi-widget-dark .bmi-radio-pill:has(input:checked) {
+  background: #ffffff;
+  color: #0369a1;
+  border-color: #ffffff;
+}
+
+.bmi-unit-tabs {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-full);
+  padding: 0.2rem;
+  gap: 0.2rem;
+}
+
+.bmi-widget-dark .bmi-unit-tabs {
+  background: rgba(15, 23, 42, 0.25);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.bmi-unit-tab {
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.bmi-unit-tab.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-xs);
+}
+
+.bmi-widget-dark .bmi-unit-tab {
+  color: #bae6fd;
+}
+
+.bmi-widget-dark .bmi-unit-tab.active {
+  background: #ffffff;
+  color: #0369a1;
+}
+
+.bmi-form-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.bmi-dual-input {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.bmi-unit-input {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.bmi-unit-input:focus-within {
+  border-color: var(--primary);
+}
+
+.bmi-unit-input input {
+  width: 100%;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  padding: 0.62rem 0.55rem 0.62rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  outline: none;
+}
+
+.bmi-unit-input span {
+  padding: 0 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-subtle);
+  background: var(--bg-subtle);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  border-left: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+
+.bmi-rich-result {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.bmi-rich-dark {
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: var(--shadow-md);
+}
+
+.bmi-score-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.bmi-score-num {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.bmi-score-label {
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+}
+
+.bmi-cat-under { color: #0284c7; }
+.bmi-badge-under { background: #e0f2fe; color: #0369a1; }
+
+.bmi-cat-normal { color: #059669; }
+.bmi-badge-normal { background: #d1fae5; color: #065f46; }
+
+.bmi-cat-over { color: #d97706; }
+.bmi-badge-over { background: #fef3c7; color: #92400e; }
+
+.bmi-cat-obese { color: #e11d48; }
+.bmi-badge-obese { background: #ffe4e6; color: #9f1239; }
+
+.bmi-healthy-range {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.bmi-healthy-range strong {
+  color: #0f172a;
+}
+
+.bmi-gauge-wrap {
+  position: relative;
+  padding-top: 2rem;
+  margin-bottom: 0.85rem;
+}
+
+.bmi-you-marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bmi-you-pill {
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.bmi-you-arrow {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #0f172a;
+}
+
+.bmi-gauge-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 12px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  gap: 2px;
+  background: #e2e8f0;
+}
+
+.bmi-seg-under { background: #38bdf8; }
+.bmi-seg-normal { background: #10b981; }
+.bmi-seg-over { background: #f59e0b; }
+.bmi-seg-obese { background: #ef4444; }
+
+.bmi-gauge-labels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  text-align: center;
+}
+
+.bmi-g-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bmi-g-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.bmi-g-weight {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.bmi-advice-note {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
 /* ================= 5 Daily Golden Rules ================= */
 .golden-rules-card {
   background: #ffffff;
@@ -2057,9 +2370,15 @@ body {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
+  .bmi-featured-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
+  .bmi-form-fields {
+    grid-template-columns: 1fr;
+  }
   .nav-links-wrap {
     display: none;
   }
